@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Stereo Image wallpaper, zh_CN.
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma-stereo-wallpaper 0.1.1\n"
+"Report-Msgid-Bugs-To: https://github.com/Sparky-OS/plasma-stereo-wallpaper\n"
+"Last-Translator: Daniel Ramos (Capitain Jack) <Capitain_Jack@yahoo.com>\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "The Stereo Image wallpaper cannot use the wallpaper you selected"
+msgstr "“立体图像”壁纸无法使用您选择的壁纸"
+
+msgid "The Stereo Image wallpaper could not load the picture you selected"
+msgstr "“立体图像”壁纸无法加载您选择的图片"
+
+msgid "The kind of source %1 is not known to the wallpaper. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now."
+msgstr "壁纸不认识来源类型 %1。您的选择已保留。请在壁纸设置中选择其他壁纸，或立即使用默认壁纸。"
+
+msgid "The file %1 could not be loaded. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now."
+msgstr "无法加载文件 %1。您的选择已保留。请在壁纸设置中选择其他壁纸，或立即使用默认壁纸。"
+
+msgid "Use the default wallpaper"
+msgstr "使用默认壁纸"

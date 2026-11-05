@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Stereo Image wallpaper, pl.
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma-stereo-wallpaper 0.1.1\n"
+"Report-Msgid-Bugs-To: https://github.com/Sparky-OS/plasma-stereo-wallpaper\n"
+"Last-Translator: Daniel Ramos (Capitain Jack) <Capitain_Jack@yahoo.com>\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+
+msgid "The Stereo Image wallpaper cannot use the wallpaper you selected"
+msgstr "Tapeta „Obraz stereo” nie może użyć wybranej tapety"
+
+msgid "The Stereo Image wallpaper could not load the picture you selected"
+msgstr "Tapeta „Obraz stereo” nie mogła wczytać wybranego obrazu"
+
+msgid "The kind of source %1 is not known to the wallpaper. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now."
+msgstr "Rodzaj źródła %1 jest nieznany tapecie. Twój wybór został zachowany. Wybierz inną tapetę w ustawieniach tapety albo użyj teraz tapety domyślnej."
+
+msgid "The file %1 could not be loaded. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now."
+msgstr "Nie można wczytać pliku %1. Twój wybór został zachowany. Wybierz inną tapetę w ustawieniach tapety albo użyj teraz tapety domyślnej."
+
+msgid "Use the default wallpaper"
+msgstr "Użyj tapety domyślnej"

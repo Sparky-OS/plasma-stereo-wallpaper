@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Stereo Image wallpaper, ja.
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma-stereo-wallpaper 0.1.1\n"
+"Report-Msgid-Bugs-To: https://github.com/Sparky-OS/plasma-stereo-wallpaper\n"
+"Last-Translator: Daniel Ramos (Capitain Jack) <Capitain_Jack@yahoo.com>\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "The Stereo Image wallpaper cannot use the wallpaper you selected"
+msgstr "ステレオ画像の壁紙は、選択された壁紙を使用できません"
+
+msgid "The Stereo Image wallpaper could not load the picture you selected"
+msgstr "ステレオ画像の壁紙は、選択された画像を読み込めませんでした"
+
+msgid "The kind of source %1 is not known to the wallpaper. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now."
+msgstr "ソースの種類 %1 は壁紙に認識されていません。選択はそのまま保持されます。壁紙の設定で別の壁紙を選ぶか、今すぐ既定の壁紙を使用してください。"
+
+msgid "The file %1 could not be loaded. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now."
+msgstr "ファイル %1 を読み込めませんでした。選択はそのまま保持されます。壁紙の設定で別の壁紙を選ぶか、今すぐ既定の壁紙を使用してください。"
+
+msgid "Use the default wallpaper"
+msgstr "既定の壁紙を使用"

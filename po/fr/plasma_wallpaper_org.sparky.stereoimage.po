@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Stereo Image wallpaper, fr.
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma-stereo-wallpaper 0.1.1\n"
+"Report-Msgid-Bugs-To: https://github.com/Sparky-OS/plasma-stereo-wallpaper\n"
+"Last-Translator: Daniel Ramos (Capitain Jack) <Capitain_Jack@yahoo.com>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+
+msgid "The Stereo Image wallpaper cannot use the wallpaper you selected"
+msgstr "Le fond d'écran « Image stéréo » ne peut pas utiliser le fond d'écran choisi"
+
+msgid "The Stereo Image wallpaper could not load the picture you selected"
+msgstr "Le fond d'écran « Image stéréo » n'a pas pu charger l'image choisie"
+
+msgid "The kind of source %1 is not known to the wallpaper. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now."
+msgstr "Le type de source %1 est inconnu du fond d'écran. Votre choix est conservé. Choisissez un autre fond d'écran dans les réglages du fond d'écran, ou utilisez dès maintenant le fond d'écran par défaut."
+
+msgid "The file %1 could not be loaded. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now."
+msgstr "Le fichier %1 n'a pas pu être chargé. Votre choix est conservé. Choisissez un autre fond d'écran dans les réglages du fond d'écran, ou utilisez dès maintenant le fond d'écran par défaut."
+
+msgid "Use the default wallpaper"
+msgstr "Utiliser le fond d'écran par défaut"

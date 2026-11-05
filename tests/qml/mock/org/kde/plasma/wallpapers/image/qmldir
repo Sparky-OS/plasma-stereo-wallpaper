@@ -1,0 +1,4 @@
+module org.kde.plasma.wallpapers.image
+MediaProxy 1.0 MediaProxy.qml
+Provider 1.0 Provider.js
+BackgroundType 1.0 BackgroundType.js

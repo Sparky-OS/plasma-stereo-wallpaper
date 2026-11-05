@@ -2,7 +2,7 @@ Source: plasma-stereo-wallpaper
 Section: kde
 Priority: optional
 Maintainer: Daniel Ramos (Capitain Jack) <Capitain_Jack@yahoo.com>
-Build-Depends: debhelper-compat (= 13), cmake, extra-cmake-modules, libplasma-dev
+Build-Depends: debhelper-compat (= 13), cmake, extra-cmake-modules, gettext, libkf6i18n-dev, libplasma-dev
 Standards-Version: 4.7.3
 Rules-Requires-Root: no
 Homepage: https://sparkylinux.org

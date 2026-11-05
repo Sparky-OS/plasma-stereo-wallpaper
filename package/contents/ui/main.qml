@@ -97,6 +97,20 @@ WallpaperItem {
         }
     }
 
+    // The selected wallpaper could not be used: say so and why, keep the selection, and offer the default as a choice.
+    WallpaperProblem {
+        anchors.fill: parent
+        visible: imageView.problem !== ""
+        text: imageView.problem === "unknown-provider"
+            ? i18nd("plasma_wallpaper_org.sparky.stereoimage", "The Stereo Image wallpaper cannot use the wallpaper you selected")
+            : i18nd("plasma_wallpaper_org.sparky.stereoimage", "The Stereo Image wallpaper could not load the picture you selected")
+        explanation: imageView.problem === "unknown-provider"
+            ? i18nd("plasma_wallpaper_org.sparky.stereoimage", "The kind of source %1 is not known to the wallpaper. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now.", imageView.problemSource)
+            : i18nd("plasma_wallpaper_org.sparky.stereoimage", "The file %1 could not be loaded. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now.", imageView.problemSource)
+        actionText: i18nd("plasma_wallpaper_org.sparky.stereoimage", "Use the default wallpaper")
+        onUseDefaultRequested: imageView.useDefaultWallpaper()
+    }
+
     Component.onDestruction: {
         if (root.pluginName === "org.kde.slideshow") {
             root.configuration.writeConfig(); // Save the last position

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Stereo Image wallpaper, ko.
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma-stereo-wallpaper 0.1.1\n"
+"Report-Msgid-Bugs-To: https://github.com/Sparky-OS/plasma-stereo-wallpaper\n"
+"Last-Translator: Daniel Ramos (Capitain Jack) <Capitain_Jack@yahoo.com>\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "The Stereo Image wallpaper cannot use the wallpaper you selected"
+msgstr "스테레오 그림 배경 화면이 선택한 배경 화면을 사용할 수 없습니다"
+
+msgid "The Stereo Image wallpaper could not load the picture you selected"
+msgstr "스테레오 그림 배경 화면이 선택한 그림을 불러오지 못했습니다"
+
+msgid "The kind of source %1 is not known to the wallpaper. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now."
+msgstr "원본 종류 %1을(를) 배경 화면이 알 수 없습니다. 선택은 그대로 유지됩니다. 배경 화면 설정에서 다른 배경 화면을 고르거나 지금 기본 배경 화면을 사용하세요."
+
+msgid "The file %1 could not be loaded. Your selection is kept. Choose another wallpaper in the wallpaper settings, or use the default wallpaper now."
+msgstr "파일 %1을(를) 불러오지 못했습니다. 선택은 그대로 유지됩니다. 배경 화면 설정에서 다른 배경 화면을 고르거나 지금 기본 배경 화면을 사용하세요."
+
+msgid "Use the default wallpaper"
+msgstr "기본 배경 화면 사용"

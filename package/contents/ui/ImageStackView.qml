@@ -34,6 +34,23 @@ QQC2.StackView {
 
     property bool doesSkipAnimation: true
 
+    /**
+     * Why the selected wallpaper cannot be shown, or "" when it can (ORDER 346f-5, audit 343 U32).
+     *
+     * "unknown-provider": the backend does not know the kind of source the configuration names.
+     * "load-error": the picture was found but could not be loaded.
+     * The person's selection is never replaced: the text is composed and shown by the wallpaper (main.qml),
+     * and the default wallpaper is used only when the person chooses it (useDefaultWallpaper).
+     */
+    property string problem: ""
+    property string problemSource: ""
+
+    function useDefaultWallpaper() {
+        problem = "";
+        problemSource = "";
+        mediaProxy.useSingleImageDefaults();
+    }
+
     property Component staticImageComponent
     property Component animatedImageComponent
     property Component dayNightComponent
@@ -79,10 +96,14 @@ QQC2.StackView {
         }
 
         if (mediaProxy.providerType == Wallpaper.Provider.Unknown) {
-            console.error("The backend got an unknown wallpaper provider type. The wallpaper will now fall back to the default. Please check your wallpaper configuration!");
-            mediaProxy.useSingleImageDefaults();
+            console.error("The backend got an unknown wallpaper provider type for " + mediaProxy.source + ". The selected wallpaper is kept; the wallpaper says so and offers the default wallpaper as a choice.");
+            problemSource = String(mediaProxy.source);
+            problem = "unknown-provider";
+            wallpaperInterface.loading = false;
             return;
         }
+        problem = "";
+        problemSource = "";
 
         doesSkipAnimation = view.currentItem == undefined || view.currentItem.sourceSize !== view.sourceSize || !!skipAnimation;
         const baseImage = createBackgroundComponent();
@@ -136,7 +157,13 @@ QQC2.StackView {
 
         wallpaperInterface.loading = false;
 
-        if (pendingImage.status !== Image.Ready) {
+        if (pendingImage.status === Image.Error) {
+            // The selection stays in the configuration; the person is told and chooses the replacement.
+            console.error("The wallpaper picture could not be loaded: " + mediaProxy.source);
+            problemSource = String(mediaProxy.source);
+            problem = "load-error";
+        } else if (pendingImage.status !== Image.Ready) {
+            // Image.Null: nothing is selected yet, so the single-image defaults are the designed starting point.
             mediaProxy.useSingleImageDefaults();
         }
 
