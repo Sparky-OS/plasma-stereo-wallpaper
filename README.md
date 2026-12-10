@@ -8,7 +8,10 @@ A pair gets its own surface below the desktop's, declared full side by side, lef
 On a 2D screen the pair's left view is drawn and nothing is declared.
 An ordinary picture is drawn by the same image item as the Image wallpaper, so for it nothing changes.
 
-The picture of a wallpaper package comes from `contents/images/<w>x<h>.<ext>` as in every Plasma wallpaper; its stereo pair, when the package has one, sits beside it as `contents/stereo/<2w>x<h>.pns` (the shape of the edition's own stereo wallpapers).
+The picture of a wallpaper package comes from `contents/images/<w>x<h>.<ext>` as in every Plasma wallpaper; its stereo pairs, when the package has them, sit beside it as `contents/stereo/<2w>x<h>.pns` (the shape of the edition's own stereo wallpapers), one or many, at any size.
+Of a package's pairs the one whose view (half the pair's width) is nearest the screen is shown, by the rule Plasma's Image wallpaper uses to choose a package's picture (plasma-workspace, `wallpapers/image/plugin/finder/packagefinder.cpp`, `distance()` and `resSize()`, by Paolo Capriotti and Fushan Wen): the aspect first, then the width, a smaller picture counted twice; Stereo KWin scales it once, at the output.
+A picture that carries no mark of its own gets Stereo Variety's layout word, `Xmp.variety.stereo` in the file's XMP (a JPEG's APP1, a PNG's iTXt) or, when Variety could not write into the file, the `stereo` key of its `<file>.metadata.json`; the word is read with the stereo layer's own vocabulary (`stereo_policy_read_mark`), and the layer applies it only where the file has no mark (the PNG `sTER` chunk, the JPS descriptor and MPO decide first).
+Both are the small C++ module `org.sparky.wallpapers.stereoimage` (`src/`), tested by `autotests/stereofilestest.cpp` (`ctest`).
 Pictures chosen as files (`.mpo`, `.jps`, `.pns`, a marked `.jpg` or `.png`) are their own source.
 The configuration page, the slideshow folders, the fill modes and the colour are the Image wallpaper's; "Scaled and cropped" fills the area with each view, the other modes fit each view inside it.
 
@@ -22,7 +25,7 @@ cmake --build build
 cmake --install build
 ```
 
-Needs extra-cmake-modules and libplasma's CMake macros to build; at run time plasma-workspace (the `org.kde.plasma.wallpapers.image` module), libstereo-layer 1.4.2 or later (the `stereo` and `pictureSize` properties of `StereoPicture`), and the edition's KImageFormats for MPO, JPS and PNS.
+Needs extra-cmake-modules, Qt 6 (Core, Qml, Test), libplasma's CMake macros and libstereo-policy 1.14 or later (pkg-config `stereo-policy`) to build; at run time plasma-workspace (the `org.kde.plasma.wallpapers.image` module), libstereo-layer 1.4.2 or later (the `stereo` and `pictureSize` properties of `StereoPicture`), and the edition's KImageFormats for MPO, JPS and PNS.
 
 ## Where this comes from
 

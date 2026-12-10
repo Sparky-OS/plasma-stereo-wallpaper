@@ -11,12 +11,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import org.kde.plasma.wallpapers.image as Wallpaper
 import org.sparky.stereo as Stereo
+import org.sparky.wallpapers.stereoimage as StereoImage
 
 /**
  * A still picture that may be a stereo pair.
  *
  * The shared policy (org.sparky.stereo, libstereo-layer) decides whether the file is a pair:
- * its mark (MPO, JPS, PNG sTER, a marked JPEG), its format, and for an unmarked picture its content.
+ * its mark (MPO, JPS, PNG sTER, a marked JPEG), then Stereo Variety's layout word, its format, and for an unmarked
+ * picture its content.
  * A pair gets its own surface below the desktop, declared full side by side, on a screen that shows two eyes;
  * on a 2D screen it draws its left view and declares nothing. Icons and widgets stay on the desktop's surface.
  * An ordinary picture is drawn by the same image item as the Image wallpaper, so nothing changes for it.
@@ -29,16 +31,19 @@ BaseMediaComponent {
     blurSource: blurLoader.item
 
     /**
-     * A wallpaper package ships its stereo pair beside the flat picture: contents/stereo/<2w>x<h>.pns
-     * for contents/images/<w>x<h>.<ext>. A plain file is its own source.
+     * A wallpaper package ships its stereo pairs beside its flat pictures: contents/stereo/<2w>x<h>.pns, any number
+     * of them at any size. For a package's picture the pair whose view is nearest the screen is taken, as the Image
+     * wallpaper takes the package's picture nearest the screen. A plain file is its own source.
      */
     function stereoSource(source: url): url {
-        const match = /^(.*)\/contents\/images\/(\d+)x(\d+)\.[^./]+$/.exec(source.toString());
-        if (match) {
-            return match[1] + "/contents/stereo/" + (2 * Number(match[2])) + "x" + match[3] + ".pns";
-        }
-        return source;
+        const pair = StereoImage.StereoFiles.pairForPackagePicture(source, stereoImageComponent.sourceSize);
+        return pair.toString() !== "" ? pair : source;
     }
+
+    // Stereo Variety's own layout word (Xmp.variety.stereo in the file, or its sidecar file when it could not write
+    // into the file), as the layer's packing: the layer applies it only where the file has no mark of its own, so
+    // sTER, the JPS descriptor and MPO still decide.
+    readonly property var varietyMark: StereoImage.StereoFiles.varietyMark(stereoPicture.source)
 
     Wallpaper.TransientImage {
         id: mainImage
@@ -55,6 +60,9 @@ BaseMediaComponent {
         visible: stereo
 
         source: stereoImageComponent.stereoSource(stereoImageComponent.source)
+        inputLayout: stereoImageComponent.varietyMark.known ? stereoImageComponent.varietyMark.layout : 0
+        inputOrder: stereoImageComponent.varietyMark.known ? stereoImageComponent.varietyMark.order : 0
+        anaglyph: stereoImageComponent.varietyMark.known ? stereoImageComponent.varietyMark.anaglyph : 0
         // The library fits one view inside the item; "Scaled and cropped" asks for the zoom that fills it.
         zoom: {
             if (!stereo || stereoImageComponent.fillMode !== Image.PreserveAspectCrop
