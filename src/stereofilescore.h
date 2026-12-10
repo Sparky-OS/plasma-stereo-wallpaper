@@ -1,0 +1,26 @@
+/*
+    SPDX-FileCopyrightText: 2026 Daniel Ramos <Capitain_Jack@yahoo.com>
+
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+#pragma once
+
+#include <QSize>
+#include <QString>
+
+namespace StereoFilesCore
+{
+// The stereo pair of a wallpaper package for its picture contents/images/<w>x<h>.<ext> (or images_dark): among the
+// package's contents/stereo/<2w>x<h>.pns, the one whose view is nearest to target, chosen as Plasma's Image wallpaper
+// chooses among a package's pictures. Empty when the picture is not in a package or the package has no pair.
+QString pairForPackagePicture(const QString &picture, const QSize &target);
+
+// Stereo Variety's layout word for a file: Xmp.variety.stereo in the file's XMP packet (a JPEG's APP1, a PNG's
+// uncompressed iTXt "XML:com.adobe.xmp"), else the "stereo" key of the sidecar <file>.metadata.json that Variety writes
+// when it cannot write into the file. Empty when neither says.
+struct VarietyMark {
+    QString word;
+    QString from; // "xmp" or "sidecar"
+};
+VarietyMark varietyMark(const QString &file);
+}
