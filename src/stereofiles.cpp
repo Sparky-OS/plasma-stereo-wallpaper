@@ -39,18 +39,10 @@ QVariantMap StereoFiles::varietyMark(const QUrl &file) const
 
 bool StereoFiles::varietySaysFlat(const QUrl &file) const
 {
-    return file.isLocalFile() && StereoFilesCore::varietySaysFlat(file.toLocalFile());
+    return file.isLocalFile() && StereoDecision::varietySaysFlat(file.toLocalFile());
 }
 
 bool StereoFiles::showsAsPair(const QUrl &file, bool enable3D) const
 {
-    if (!enable3D || !file.isLocalFile() || varietySaysFlat(file)) {
-        return false;
-    }
-    const QVariantMap mark = varietyMark(file);
-    const bool known = mark.value(QStringLiteral("known")).toBool();
-    return StereoDecision::showsAsPair(file.toLocalFile(),
-                                       known ? mark.value(QStringLiteral("layout")).toInt() : 0,
-                                       known ? mark.value(QStringLiteral("order")).toInt() : 0,
-                                       known ? mark.value(QStringLiteral("anaglyph")).toInt() : 0);
+    return file.isLocalFile() && StereoDecision::shownAsPairOnDesktop(file.toLocalFile(), enable3D);
 }

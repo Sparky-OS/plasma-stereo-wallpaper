@@ -4,10 +4,14 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include "stereodecision.h"
+#include "stereofilescore.h"
 
 #include <picture.h>
+#include <stereo-policy/stereo-policy.h>
 
+#include <QFile>
 #include <QFileInfo>
+#include <QSize>
 
 bool StereoDecision::showsAsPair(const QString &file, int inputLayout, int inputOrder, int anaglyph)
 {
@@ -44,4 +48,35 @@ QString StereoDecision::decide(const QString &file)
     const int source = int(picture.source);
     const QString by = source >= 0 && source < int(std::size(sources)) ? QString::fromLatin1(sources[source]) : QStringLiteral("none");
     return (picture.isStereo() ? QStringLiteral("pair ") : QStringLiteral("flat ")) + by;
+}
+
+bool StereoDecision::declaresPair(const QString &file)
+{
+    if (!QFileInfo(file).isFile()) {
+        return false;
+    }
+    const Stereo::Picture picture = Stereo::Picture::loadPair(file, QSize(64, 64), Stereo::Picture::Options{});
+    return picture.isStereo() && (picture.source == Stereo::Picture::Source::FileMark || picture.source == Stereo::Picture::Source::Format);
+}
+
+bool StereoDecision::varietySaysFlat(const QString &file)
+{
+    return StereoFilesCore::varietySaysFlat(file) && !declaresPair(file);
+}
+
+bool StereoDecision::shownAsPairOnDesktop(const QString &file, bool enable3D)
+{
+    if (!enable3D || varietySaysFlat(file)) {
+        return false;
+    }
+    const StereoFilesCore::VarietyMark mark = StereoFilesCore::varietyMark(file);
+    int layout = STEREO_POLICY_LAYOUT_NONE;
+    int order = STEREO_POLICY_LEFT_FIRST;
+    int anaglyph = STEREO_POLICY_ANAGLYPH_NONE;
+    if (mark.word.isEmpty() || stereo_policy_read_mark(mark.word.toUtf8().constData(), &layout, &order, &anaglyph) != 1) {
+        layout = STEREO_POLICY_LAYOUT_NONE;
+        order = STEREO_POLICY_LEFT_FIRST;
+        anaglyph = STEREO_POLICY_ANAGLYPH_NONE;
+    }
+    return showsAsPair(file, layout, order, anaglyph);
 }

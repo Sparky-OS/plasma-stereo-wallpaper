@@ -6,7 +6,8 @@
 // What the stereo layer decides for the pictures the look's move meets (rows 677 and 676, continuation 5): an unmarked
 // picture inside the shape band is a pair by its shape, an unmarked 16:9 one is flat, a marked pair (PNG sTER) is a pair
 // by its mark, the person's per-file "side by side" makes a pair of any picture, a file that is not a picture is said;
-// and whether the settings page says the picture is shown as a pair (Variety's packing, the person's "Not 3D").
+// whether the settings page says the picture is shown as a pair (Variety's packing, the person's "Not 3D"), and
+// Stereo Variety's "mono" after the file's own mark and the person's choice.
 #include "stereodecision.h"
 
 #include <stereo-policy/stereo-policy.h>
@@ -110,6 +111,42 @@ private Q_SLOTS:
         text.close();
         QCOMPARE(StereoDecision::decide(text.fileName()), QString());
         QVERIFY(!StereoDecision::showsAsPair(text.fileName(), 0, 0, 0));
+    }
+
+    // the layer's answer before any pixel: a mark or a format of the file's own
+    void declaresPair()
+    {
+        QVERIFY(StereoDecision::declaresPair(withSter(picture(QStringLiteral("declared-source.png"), 3840, 1080), QStringLiteral("declared.pns"))));
+        QVERIFY(!StereoDecision::declaresPair(picture(QStringLiteral("declared-ultrawide.png"), 3440, 1440)));
+        QVERIFY(!StereoDecision::declaresPair(picture(QStringLiteral("declared-wide.png"), 1920, 1080)));
+        QVERIFY(!StereoDecision::declaresPair(m_dir.filePath(QStringLiteral("missing.png"))));
+    }
+
+    // Stereo Variety's word "mono" (its sidecar here): the file's own mark first, the person's choice over the word
+    void varietyWord()
+    {
+        const auto withWord = [](const QString &file) {
+            QFile sidecar(file + QStringLiteral(".metadata.json"));
+            if (!sidecar.open(QIODevice::WriteOnly) || sidecar.write("{\"stereo\": \"mono\"}") < 0) {
+                qFatal("cannot write the sidecar of %s", qPrintable(file));
+            }
+            return file;
+        };
+        const QString flat = withWord(picture(QStringLiteral("bing-ultrawide.png"), 3440, 1440));
+        QVERIFY(StereoDecision::varietySaysFlat(flat));
+        QVERIFY(!StereoDecision::shownAsPairOnDesktop(flat, true));
+        // a correction the person saved into the file (a mark of its own) is shown, whatever Variety's word
+        const QString saved = withWord(withSter(picture(QStringLiteral("saved-source.png"), 3840, 1080), QStringLiteral("saved.pns")));
+        QVERIFY(!StereoDecision::varietySaysFlat(saved));
+        QVERIFY(StereoDecision::shownAsPairOnDesktop(saved, true));
+        QVERIFY(!StereoDecision::shownAsPairOnDesktop(saved, false));
+        // the person's per-file choice over the word
+        const QString chosen = withWord(picture(QStringLiteral("bing-chosen.png"), 3440, 1440));
+        struct stereo_policy_file_choice choice{};
+        choice.layout = STEREO_POLICY_LAYOUT_SIDE_BY_SIDE;
+        QCOMPARE(stereo_policy_set_file_choice(QFile::encodeName(chosen).constData(), &choice), 0);
+        QVERIFY(!StereoDecision::varietySaysFlat(chosen));
+        QVERIFY(StereoDecision::shownAsPairOnDesktop(chosen, true));
     }
 
     // what the settings page tells the layer's menu: shown as a pair on a screen that shows two eyes

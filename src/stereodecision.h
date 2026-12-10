@@ -20,4 +20,14 @@ QString decide(const QString &file);
 // layer. False when the file cannot be read. The settings page says this to the layer's FileChoice (shownAsPair), so
 // "Swap left and right eyes" is offered for a picture the desktop shows in 3D.
 bool showsAsPair(const QString &file, int inputLayout, int inputOrder, int anaglyph);
+// Whether the file declares itself a pair by its own mark or format (the layer's decision before any pixel: Source
+// FileMark or Format), read as the layer reads a thumbnail (Picture::loadPair: the marks, then a small decode).
+bool declaresPair(const QString &file);
+// Stereo Variety says the file is flat and nothing else speaks for it: Variety's word "mono" with no per-file choice
+// (StereoFilesCore::varietySaysFlat), and no mark or format of the file's own that makes it a pair (declaresPair): the
+// file's mark comes before a program's word, so a correction the person saved into the file is shown.
+bool varietySaysFlat(const QString &file);
+// What the settings page tells the layer's menu (shownAsPair): with "Enable 3D" on and Variety not saying flat, whether
+// the desktop shows the file as a pair (showsAsPair with Variety's word as the packing, as the wallpaper passes it).
+bool shownAsPairOnDesktop(const QString &file, bool enable3D);
 }
