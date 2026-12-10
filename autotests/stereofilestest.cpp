@@ -5,6 +5,8 @@
 */
 #include "stereofilescore.h"
 
+#include <stereo-policy/stereo-policy.h>
+
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
@@ -69,6 +71,8 @@ class StereoFilesTest : public QObject
 private Q_SLOTS:
     void initTestCase()
     {
+        // the person's per-file store of this test, never the account's
+        qputenv("XDG_STATE_HOME", QFile::encodeName(m_dir.filePath(QStringLiteral("state"))));
         QVERIFY(m_dir.isValid());
     }
 
@@ -153,6 +157,25 @@ private Q_SLOTS:
         const StereoFilesCore::VarietyMark mark = StereoFilesCore::varietyMark(file);
         QCOMPARE(mark.word, word);
         QCOMPARE(mark.from, from);
+    }
+
+    // Stereo Variety's "mono" says a picture of a flat source is flat; the person's per-file choice is applied over it
+    void varietySaysFlat()
+    {
+        const QString attribute = QStringLiteral("<rdf:Description rdf:about=\"\" xmlns:variety=\"https://launchpad.net/variety/\" variety:stereo=\"%1\"/>");
+        const QString mono = touch(QStringLiteral("flat/mono.jpg"), jpegWithApp1(xmp(attribute.arg(QStringLiteral("mono")))));
+        QVERIFY(StereoFilesCore::varietySaysFlat(mono));
+        const QString sidecar = touch(QStringLiteral("flat/sidecar.jpg"), jpegWithApp1(QByteArray()));
+        touch(QStringLiteral("flat/sidecar.jpg.metadata.json"), QByteArray("{\"stereo\": \"mono\"}"));
+        QVERIFY(StereoFilesCore::varietySaysFlat(sidecar));
+        const QString pair = touch(QStringLiteral("flat/pair.jpg"), jpegWithApp1(xmp(attribute.arg(QStringLiteral("sideBySideLeftFirst")))));
+        QVERIFY(!StereoFilesCore::varietySaysFlat(pair));
+        const QString none = touch(QStringLiteral("flat/none.jpg"), QByteArray("\xff\xd8\xff\xd9", 4));
+        QVERIFY(!StereoFilesCore::varietySaysFlat(none));
+        struct stereo_policy_file_choice choice{};
+        choice.layout = STEREO_POLICY_LAYOUT_SIDE_BY_SIDE;
+        QCOMPARE(stereo_policy_set_file_choice(QFile::encodeName(mono).constData(), &choice), 0);
+        QVERIFY(!StereoFilesCore::varietySaysFlat(mono));
     }
 };
 

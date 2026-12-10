@@ -23,4 +23,9 @@ struct VarietyMark {
     QString from; // "xmp" or "sidecar"
 };
 VarietyMark varietyMark(const QString &file);
+
+// Whether Stereo Variety says the file is flat: its word is "mono" (a picture of a source Variety knows to be flat, written
+// only for a file with no mark of its own) and the person has kept no choice for the file in the stereo layer's per-file
+// store (stereo_policy_file_choice), which the layer applies over any word.
+bool varietySaysFlat(const QString &file);
 }

@@ -45,6 +45,15 @@ BaseMediaComponent {
     // sTER, the JPS descriptor and MPO still decide.
     readonly property var varietyMark: StereoImage.StereoFiles.varietyMark(stereoPicture.source)
 
+    // This desktop's "Enable 3D" (the stereo layer's switch of a program, kept in the wallpaper's settings): off, every
+    // picture is shown as the file is, flat, by the same image item as the Image wallpaper.
+    property bool enable3D: true
+
+    // Stereo Variety says "mono" for a picture of a source it knows to be flat, and writes it only for a file with no mark
+    // of its own: such a picture is shown as the file is, before the layer's shape or colours would decide, unless the
+    // person chose its 3D Input Format (the per-file choice, which the layer applies over any word).
+    readonly property bool varietySaysFlat: StereoImage.StereoFiles.varietySaysFlat(stereoPicture.source)
+
     Wallpaper.TransientImage {
         id: mainImage
         anchors.fill: parent
@@ -63,6 +72,8 @@ BaseMediaComponent {
         inputLayout: stereoImageComponent.varietyMark.known ? stereoImageComponent.varietyMark.layout : 0
         inputOrder: stereoImageComponent.varietyMark.known ? stereoImageComponent.varietyMark.order : 0
         anaglyph: stereoImageComponent.varietyMark.known ? stereoImageComponent.varietyMark.anaglyph : 0
+        // Picture::View: Stereo (0) as the layer decides, Mono (3) the file as one picture
+        view: !stereoImageComponent.enable3D || stereoImageComponent.varietySaysFlat ? 3 : 0
         // The library fits one view inside the item; "Scaled and cropped" asks for the zoom that fills it.
         zoom: {
             if (!stereo || stereoImageComponent.fillMode !== Image.PreserveAspectCrop

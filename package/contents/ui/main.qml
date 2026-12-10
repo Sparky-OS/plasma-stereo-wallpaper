@@ -61,6 +61,8 @@ WallpaperItem {
         configColor: root.configuration.Color
         blur: root.configuration.Blur
         forceImageAnimation: root.configuration.ForceImageAnimation
+        enable3D: root.configuration.Enable3D
+        fileChoiceRevision: root.configuration.FileChoiceRevision
 
         source: {
             if (root.pluginName === "org.kde.slideshow") {

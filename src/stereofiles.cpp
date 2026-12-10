@@ -35,3 +35,8 @@ QVariantMap StereoFiles::varietyMark(const QUrl &file) const
     result.insert(QStringLiteral("anaglyph"), known ? anaglyph : int(STEREO_POLICY_ANAGLYPH_NONE));
     return result;
 }
+
+bool StereoFiles::varietySaysFlat(const QUrl &file) const
+{
+    return file.isLocalFile() && StereoFilesCore::varietySaysFlat(file.toLocalFile());
+}

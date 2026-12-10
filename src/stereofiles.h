@@ -27,4 +27,6 @@ public:
     // {known, word, from, layout, order, anaglyph}: layout, order and anaglyph as the stereo layer's StereoPicture
     // inputLayout, inputOrder and anaglyph (stereo_policy_read_mark of libstereo-policy)
     Q_INVOKABLE QVariantMap varietyMark(const QUrl &file) const;
+    // Stereo Variety says the file is flat and the person chose nothing for it (StereoFilesCore::varietySaysFlat)
+    Q_INVOKABLE bool varietySaysFlat(const QUrl &file) const;
 };

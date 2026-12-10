@@ -7,6 +7,8 @@
 */
 #include "stereofilescore.h"
 
+#include <stereo-policy/stereo-policy.h>
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -170,3 +172,11 @@ StereoFilesCore::VarietyMark StereoFilesCore::varietyMark(const QString &file)
     return {};
 }
 
+bool StereoFilesCore::varietySaysFlat(const QString &file)
+{
+    if (varietyMark(file).word != QLatin1String("mono")) {
+        return false;
+    }
+    struct stereo_policy_file_choice choice{};
+    return stereo_policy_file_choice(QFile::encodeName(file).constData(), &choice) != 1;
+}
