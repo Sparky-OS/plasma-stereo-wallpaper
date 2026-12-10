@@ -17,6 +17,7 @@ import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import org.kde.config as KConfig
 import org.sparky.stereo as Stereo
+import org.sparky.wallpapers.stereoimage as StereoImage
 
 /**
  * For proper alignment, an ancestor **MUST** have id "appearanceRoot" and property "parentLayout"
@@ -277,7 +278,12 @@ ColumnLayout {
                     const image = String(root.cfg_Image);
                     return image.startsWith("/") ? ["file://" + image] : (image.startsWith("file:") ? [image] : []);
                 }
-                shownAsPair: false
+                // as the desktop shows it on a screen that shows two eyes, read again after each choice for the file, so
+                // "Swap left and right eyes" is offered for a picture shown in 3D and not for one shown as the file is
+                shownAsPair: {
+                    root.cfg_FileChoiceRevision;
+                    return sources.length > 0 && StereoImage.StereoFiles.showsAsPair(sources[0], root.cfg_Enable3D);
+                }
                 onChanged: root.cfg_FileChoiceRevision += 1
             }
             Stereo.FileChoiceMenu {

@@ -9,6 +9,28 @@
 
 #include <QFileInfo>
 
+bool StereoDecision::showsAsPair(const QString &file, int inputLayout, int inputOrder, int anaglyph)
+{
+    if (!QFileInfo(file).isFile()) {
+        return false;
+    }
+    Stereo::Picture::Options options;
+    // the values the StereoPicture item accepts (stereo-layer, quick/pictureitem.cpp), anything else left at its default
+    using Layout = Stereo::Picture::Layout;
+    if (inputLayout >= 0
+        && (inputLayout <= int(Layout::SideBySideQuincunx)
+            || (inputLayout >= int(Layout::DepthSideBySide) && inputLayout <= int(Layout::DepthBackground)))) {
+        options.inputLayout = Stereo::Picture::Layout(inputLayout);
+    }
+    if (inputOrder >= 0 && inputOrder <= 1) {
+        options.inputOrder = Stereo::Picture::EyeOrder(inputOrder);
+    }
+    if (anaglyph >= 0 && anaglyph <= int(Stereo::Picture::AnaglyphColorPair::AmberBlue)) {
+        options.anaglyph = Stereo::Picture::AnaglyphColorPair(anaglyph);
+    }
+    return Stereo::Picture::load(file, options, Stereo::OutputMode::Stereo).isStereo();
+}
+
 QString StereoDecision::decide(const QString &file)
 {
     if (!QFileInfo(file).isFile()) {

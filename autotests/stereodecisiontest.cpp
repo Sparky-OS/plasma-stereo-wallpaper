@@ -5,7 +5,8 @@
 */
 // What the stereo layer decides for the pictures the look's move meets (rows 677 and 676, continuation 5): an unmarked
 // picture inside the shape band is a pair by its shape, an unmarked 16:9 one is flat, a marked pair (PNG sTER) is a pair
-// by its mark, the person's per-file "side by side" makes a pair of any picture, a file that is not a picture is said.
+// by its mark, the person's per-file "side by side" makes a pair of any picture, a file that is not a picture is said;
+// and whether the settings page says the picture is shown as a pair (Variety's packing, the person's "Not 3D").
 #include "stereodecision.h"
 
 #include <stereo-policy/stereo-policy.h>
@@ -46,7 +47,9 @@ class StereoDecisionTest : public QObject
     QString withSter(const QString &source, const QString &name)
     {
         QFile in(source);
-        in.open(QIODevice::ReadOnly);
+        if (!in.open(QIODevice::ReadOnly)) {
+            qFatal("cannot read %s", qPrintable(source));
+        }
         QByteArray png = in.readAll();
         const QByteArray data(1, '\1');
         QByteArray chunk(4, '\0');
@@ -59,8 +62,9 @@ class StereoDecisionTest : public QObject
         png.insert(8 + 25, chunk); // the signature, then IHDR (length, type, 13 bytes, CRC)
         const QString path = m_dir.filePath(name);
         QFile out(path);
-        out.open(QIODevice::WriteOnly);
-        out.write(png);
+        if (!out.open(QIODevice::WriteOnly) || out.write(png) != png.size()) {
+            qFatal("cannot write %s", qPrintable(path));
+        }
         return path;
     }
 
@@ -101,10 +105,28 @@ private Q_SLOTS:
     {
         QCOMPARE(StereoDecision::decide(m_dir.filePath(QStringLiteral("missing.jpg"))), QString());
         QFile text(m_dir.filePath(QStringLiteral("text.jpg")));
-        text.open(QIODevice::WriteOnly);
-        text.write("not a picture");
+        QVERIFY(text.open(QIODevice::WriteOnly));
+        QCOMPARE(text.write("not a picture"), qint64(13));
         text.close();
         QCOMPARE(StereoDecision::decide(text.fileName()), QString());
+        QVERIFY(!StereoDecision::showsAsPair(text.fileName(), 0, 0, 0));
+    }
+
+    // what the settings page tells the layer's menu: shown as a pair on a screen that shows two eyes
+    void showsAsPair()
+    {
+        const int none = STEREO_POLICY_LAYOUT_NONE;
+        QVERIFY(StereoDecision::showsAsPair(picture(QStringLiteral("shown-ultrawide.png"), 3440, 1440), none, 0, 0));
+        const QString wide = picture(QStringLiteral("shown-wide.png"), 1920, 1080);
+        QVERIFY(!StereoDecision::showsAsPair(wide, none, 0, 0));
+        // the packing the wallpaper passes for Stereo Variety's word (half side by side in a 16:9 file)
+        QVERIFY(StereoDecision::showsAsPair(wide, STEREO_POLICY_LAYOUT_SIDE_BY_SIDE, STEREO_POLICY_LEFT_FIRST, 0));
+        // the person's "Not 3D" for the file wins over the shape
+        const QString flat = picture(QStringLiteral("shown-not3d.png"), 3440, 1440);
+        struct stereo_policy_file_choice choice{};
+        choice.view = STEREO_POLICY_VIEW_MONO;
+        QCOMPARE(stereo_policy_set_file_choice(QFile::encodeName(flat).constData(), &choice), 0);
+        QVERIFY(!StereoDecision::showsAsPair(flat, none, 0, 0));
     }
 };
 
