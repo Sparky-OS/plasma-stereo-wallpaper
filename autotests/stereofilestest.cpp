@@ -183,9 +183,11 @@ private Q_SLOTS:
     void samePicture()
     {
         const QString file = touch(QStringLiteral("same/a wide picture.jpg"), QByteArray("\xff\xd8\xff\xd9", 4));
-        const QString url = QUrl::fromLocalFile(file).toString(); // spaces encoded as %20
+        // a URL with its spaces encoded (as a script may write it) and as Qt shows it
+        const QString url = QString::fromUtf8(QUrl::fromLocalFile(file).toEncoded());
         QVERIFY(url.contains(QLatin1String("%20")));
         QVERIFY(StereoFilesCore::samePicture(url, file));
+        QVERIFY(StereoFilesCore::samePicture(QUrl::fromLocalFile(file).toString(), url));
         QVERIFY(StereoFilesCore::samePicture(file, QStringLiteral("file://") + file));
         // through a link to its folder
         QVERIFY(QFile::link(m_dir.filePath(QStringLiteral("same")), m_dir.filePath(QStringLiteral("linked"))));
