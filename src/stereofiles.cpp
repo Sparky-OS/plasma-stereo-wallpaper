@@ -46,3 +46,13 @@ bool StereoFiles::showsAsPair(const QUrl &file, bool enable3D) const
 {
     return file.isLocalFile() && StereoDecision::shownAsPairOnDesktop(file.toLocalFile(), enable3D);
 }
+
+bool StereoFiles::enable3DFor(bool enable3D, const QString &keepFlatPicture, const QString &picture) const
+{
+    return StereoFilesCore::enable3DFor(enable3D, keepFlatPicture, picture);
+}
+
+bool StereoFiles::samePicture(const QString &first, const QString &second) const
+{
+    return StereoFilesCore::samePicture(first, second);
+}

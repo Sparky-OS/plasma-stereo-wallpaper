@@ -33,4 +33,8 @@ public:
     // Whether the desktop shows the picture as a pair on a screen that shows two eyes, with "Enable 3D" as given
     // (StereoDecision::shownAsPairOnDesktop). For the settings page's FileChoice (shownAsPair).
     Q_INVOKABLE bool showsAsPair(const QUrl &file, bool enable3D) const;
+    // "Enable 3D" for one picture, with the picture the move kept as it looked (StereoFilesCore::enable3DFor); the
+    // pictures as the settings or the image stack name them (a file:// URL or a path)
+    Q_INVOKABLE bool enable3DFor(bool enable3D, const QString &keepFlatPicture, const QString &picture) const;
+    Q_INVOKABLE bool samePicture(const QString &first, const QString &second) const;
 };

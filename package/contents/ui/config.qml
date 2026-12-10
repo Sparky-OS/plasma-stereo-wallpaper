@@ -57,6 +57,10 @@ ColumnLayout {
     property bool cfg_Enable3D: true
     property bool cfg_Enable3DDefault: true
     property int cfg_FileChoiceRevision: 0
+    property string cfg_KeepFlatPicture: ""
+    property string cfg_KeepFlatPictureDefault: ""
+    // "Enable 3D" as the desktop shows the chosen picture (StereoFiles.enable3DFor)
+    readonly property bool enable3DForPicture: StereoImage.StereoFiles.enable3DFor(root.cfg_Enable3D, root.cfg_KeepFlatPicture, String(root.cfg_Image))
     property int cfg_FileChoiceRevisionDefault: 0
 
     signal configurationChanged()
@@ -254,15 +258,21 @@ ColumnLayout {
                 id: enable3DCheckBox
                 action: Stereo.Enable3DAction {
                     id: enable3DAction
-                    checked: root.cfg_Enable3D
-                    onToggled: root.cfg_Enable3D = checked
+                    // as the desktop then shows the chosen picture: off for the picture the move kept as it looked
+                    checked: root.enable3DForPicture
+                    // the person's own choice, for every picture: the move's hold for one picture ends with it
+                    onToggled: {
+                        root.cfg_KeepFlatPicture = "";
+                        root.cfg_Enable3D = checked;
+                        checked = Qt.binding(() => root.enable3DForPicture);
+                    }
                 }
                 QtControls2.ToolTip.text: enable3DAction.toolTip
                 QtControls2.ToolTip.visible: hovered
                 QtControls2.ToolTip.delay: Kirigami.Units.toolTipDelay
 
                 KCM.SettingHighlighter {
-                    highlight: root.cfg_Enable3D != root.cfg_Enable3DDefault
+                    highlight: !root.enable3DForPicture
                 }
             }
             QtControls2.Button {
@@ -282,7 +292,7 @@ ColumnLayout {
                 // "Swap left and right eyes" is offered for a picture shown in 3D and not for one shown as the file is
                 shownAsPair: {
                     root.cfg_FileChoiceRevision;
-                    return sources.length > 0 && StereoImage.StereoFiles.showsAsPair(sources[0], root.cfg_Enable3D);
+                    return sources.length > 0 && StereoImage.StereoFiles.showsAsPair(sources[0], root.enable3DForPicture);
                 }
                 onChanged: root.cfg_FileChoiceRevision += 1
             }

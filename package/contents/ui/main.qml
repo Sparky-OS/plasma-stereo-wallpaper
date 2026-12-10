@@ -62,6 +62,7 @@ WallpaperItem {
         blur: root.configuration.Blur
         forceImageAnimation: root.configuration.ForceImageAnimation
         enable3D: root.configuration.Enable3D
+        keepFlatPicture: root.configuration.KeepFlatPicture
         fileChoiceRevision: root.configuration.FileChoiceRevision
 
         source: {

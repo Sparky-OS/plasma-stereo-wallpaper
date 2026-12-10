@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QUrl>
 #include <QtEndian>
 
 class StereoFilesTest : public QObject
@@ -176,6 +177,41 @@ private Q_SLOTS:
         choice.layout = STEREO_POLICY_LAYOUT_SIDE_BY_SIDE;
         QCOMPARE(stereo_policy_set_file_choice(QFile::encodeName(mono).constData(), &choice), 0);
         QVERIFY(!StereoFilesCore::varietySaysFlat(mono));
+    }
+
+    // The settings name a picture as a file:// URL or a path, and a script may write either
+    void samePicture()
+    {
+        const QString file = touch(QStringLiteral("same/a wide picture.jpg"), QByteArray("\xff\xd8\xff\xd9", 4));
+        const QString url = QUrl::fromLocalFile(file).toString(); // spaces encoded as %20
+        QVERIFY(url.contains(QLatin1String("%20")));
+        QVERIFY(StereoFilesCore::samePicture(url, file));
+        QVERIFY(StereoFilesCore::samePicture(file, QStringLiteral("file://") + file));
+        // through a link to its folder
+        QVERIFY(QFile::link(m_dir.filePath(QStringLiteral("same")), m_dir.filePath(QStringLiteral("linked"))));
+        QVERIFY(StereoFilesCore::samePicture(m_dir.filePath(QStringLiteral("linked/a wide picture.jpg")), url));
+        const QString other = touch(QStringLiteral("same/another.jpg"), QByteArray("\xff\xd8\xff\xd9", 4));
+        QVERIFY(!StereoFilesCore::samePicture(url, other));
+        QVERIFY(!StereoFilesCore::samePicture(QString(), file));
+        QVERIFY(!StereoFilesCore::samePicture(QString(), QString()));
+        QVERIFY(!StereoFilesCore::samePicture(QStringLiteral("image://package/whatever"), QStringLiteral("image://package/whatever")));
+    }
+
+    // "Enable 3D" for one picture: the move's hold for the picture it kept, the person's own switch for every picture
+    void enable3DFor()
+    {
+        const QString kept = touch(QStringLiteral("hold/ultrawide.jpg"), QByteArray("\xff\xd8\xff\xd9", 4));
+        const QString later = touch(QStringLiteral("hold/pair-set-later.pns"), QByteArray("\x89PNG", 4));
+        const QString keptUrl = QUrl::fromLocalFile(kept).toString();
+        // while the wallpaper is the picture the move kept, it is shown as the file is
+        QVERIFY(!StereoFilesCore::enable3DFor(true, keptUrl, kept));
+        // any other picture (the person's, Variety's, a slideshow's) has 3D again, nobody ticking anything
+        QVERIFY(StereoFilesCore::enable3DFor(true, keptUrl, QUrl::fromLocalFile(later).toString()));
+        // the person's own untick holds for every picture
+        QVERIFY(!StereoFilesCore::enable3DFor(false, QString(), later));
+        QVERIFY(!StereoFilesCore::enable3DFor(false, QString(), kept));
+        // nothing kept: the switch alone
+        QVERIFY(StereoFilesCore::enable3DFor(true, QString(), kept));
     }
 };
 

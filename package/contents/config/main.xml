@@ -18,6 +18,10 @@
       <label>Whether this desktop shows a picture that is a pair in 3D (the stereo layer's Enable 3D); off, every picture is shown flat, as the file is</label>
       <default>true</default>
     </entry>
+    <entry name="KeepFlatPicture" type="String">
+      <label>The picture the move from Plasma's Image kept as it looked (sparky-stereo-look): while the wallpaper is this picture it is shown as the file is; any other picture follows Enable 3D</label>
+      <default></default>
+    </entry>
     <entry name="FileChoiceRevision" type="Int">
       <label>Changed when the person sets the picture's 3D Input Format in the settings, so the desktop reads the picture again</label>
       <default>0</default>
