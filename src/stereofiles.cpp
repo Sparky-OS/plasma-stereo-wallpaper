@@ -4,6 +4,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include "stereofiles.h"
+#include "stereodecision.h"
 
 #include <stereo-policy/stereo-policy.h>
 
@@ -34,4 +35,24 @@ QVariantMap StereoFiles::varietyMark(const QUrl &file) const
     result.insert(QStringLiteral("order"), known ? order : int(STEREO_POLICY_LEFT_FIRST));
     result.insert(QStringLiteral("anaglyph"), known ? anaglyph : int(STEREO_POLICY_ANAGLYPH_NONE));
     return result;
+}
+
+bool StereoFiles::varietySaysFlat(const QUrl &file) const
+{
+    return file.isLocalFile() && StereoDecision::varietySaysFlat(file.toLocalFile());
+}
+
+bool StereoFiles::showsAsPair(const QUrl &file, bool enable3D) const
+{
+    return file.isLocalFile() && StereoDecision::shownAsPairOnDesktop(file.toLocalFile(), enable3D);
+}
+
+bool StereoFiles::enable3DFor(bool enable3D, const QString &keepFlatPicture, const QString &picture) const
+{
+    return StereoFilesCore::enable3DFor(enable3D, keepFlatPicture, picture);
+}
+
+bool StereoFiles::samePicture(const QString &first, const QString &second) const
+{
+    return StereoFilesCore::samePicture(first, second);
 }

@@ -10,6 +10,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.plasma.wallpapers.image as Wallpaper
 import org.kde.kirigami as Kirigami
+import org.sparky.wallpapers.stereoimage as StereoImage
 
 QQC2.StackView {
     id: view
@@ -24,6 +25,12 @@ QQC2.StackView {
     readonly property alias mediaProxy: mediaProxy
     readonly property url modelImage: mediaProxy.modelImage
     property bool forceImageAnimation: false
+    // "Enable 3D" of this desktop, and a number the settings change when the picture's 3D Input Format changes: either
+    // way the picture is decoded again
+    property bool enable3D: true
+    // the picture the move from Plasma's Image kept as it looked: shown as the file is while it is the one shown
+    property string keepFlatPicture: ""
+    property int fileChoiceRevision: 0
 
     /**
      * Stores pending image here to avoid the default image overriding the true image.
@@ -59,6 +66,9 @@ QQC2.StackView {
     onModelImageChanged: Qt.callLater(loadImage);
     onConfigColorChanged: Qt.callLater(loadImage);
     onBlurChanged: Qt.callLater(loadImage);
+    onEnable3DChanged: Qt.callLater(loadImage);
+    onKeepFlatPictureChanged: Qt.callLater(loadImage);
+    onFileChoiceRevisionChanged: Qt.callLater(loadImage);
 
     function createBackgroundComponent() {
         switch (mediaProxy.backgroundType) {
@@ -119,6 +129,10 @@ QQC2.StackView {
             "implicitHeight": view.height,
             "visible": false,
         };
+        // Only a still picture can be a pair
+        if (mediaProxy.backgroundType === Wallpaper.BackgroundType.Image || mediaProxy.backgroundType === Wallpaper.BackgroundType.VectorImage) {
+            properties.enable3D = StereoImage.StereoFiles.enable3DFor(view.enable3D, view.keepFlatPicture, String(mediaProxy.modelImage));
+        }
         // Only pass forceImageAnimation for AnimatedImageComponent
         if (mediaProxy.backgroundType === Wallpaper.BackgroundType.AnimatedImage) {
             properties.forceImageAnimation = view.forceImageAnimation;

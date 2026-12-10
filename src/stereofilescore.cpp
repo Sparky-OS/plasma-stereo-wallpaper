@@ -8,6 +8,12 @@
 #include "stereofilescore.h"
 
 #include <QDir>
+#include <QFileInfo>
+#include <QUrl>
+
+#include <stereo-policy/stereo-policy.h>
+
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -170,3 +176,41 @@ StereoFilesCore::VarietyMark StereoFilesCore::varietyMark(const QString &file)
     return {};
 }
 
+bool StereoFilesCore::varietySaysFlat(const QString &file)
+{
+    if (varietyMark(file).word != QLatin1String("mono")) {
+        return false;
+    }
+    struct stereo_policy_file_choice choice{};
+    return stereo_policy_file_choice(QFile::encodeName(file).constData(), &choice) != 1;
+}
+
+namespace
+{
+// The local file a setting names, its links followed where it exists; empty for anything else
+QString localPicture(const QString &value)
+{
+    QString path;
+    if (value.startsWith(QLatin1String("file:"))) {
+        path = QUrl(value).toLocalFile();
+    } else if (QDir::isAbsolutePath(value)) {
+        path = value;
+    }
+    if (path.isEmpty()) {
+        return {};
+    }
+    const QString canonical = QFileInfo(path).canonicalFilePath();
+    return canonical.isEmpty() ? QDir::cleanPath(path) : canonical;
+}
+}
+
+bool StereoFilesCore::samePicture(const QString &first, const QString &second)
+{
+    const QString a = localPicture(first);
+    return !a.isEmpty() && a == localPicture(second);
+}
+
+bool StereoFilesCore::enable3DFor(bool enable3D, const QString &keepFlatPicture, const QString &picture)
+{
+    return enable3D && !samePicture(keepFlatPicture, picture);
+}

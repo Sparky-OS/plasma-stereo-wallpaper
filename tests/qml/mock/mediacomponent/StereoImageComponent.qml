@@ -7,5 +7,6 @@ Item {
     property color color
     property bool blur
     property bool forceImageAnimation
+    property bool enable3D: true
     readonly property int status: String(source) === "" ? Image.Null : (String(source).indexOf("broken") >= 0 ? Image.Error : Image.Ready)
 }

@@ -16,6 +16,8 @@ import org.kde.newstuff as NewStuff
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import org.kde.config as KConfig
+import org.sparky.stereo as Stereo
+import org.sparky.wallpapers.stereoimage as StereoImage
 
 /**
  * For proper alignment, an ancestor **MUST** have id "appearanceRoot" and property "parentLayout"
@@ -50,6 +52,16 @@ ColumnLayout {
     property int cfg_DynamicModeDefault: 0
     property bool cfg_ForceImageAnimation: false
     property bool cfg_ForceImageAnimationDefault: false
+    // This desktop's "Enable 3D", and the number that tells the desktop to read the picture again after the person set its
+    // 3D Input Format here (rows 677 and 676)
+    property bool cfg_Enable3D: true
+    property bool cfg_Enable3DDefault: true
+    property int cfg_FileChoiceRevision: 0
+    property string cfg_KeepFlatPicture: ""
+    property string cfg_KeepFlatPictureDefault: ""
+    // "Enable 3D" as the desktop shows the chosen picture (StereoFiles.enable3DFor)
+    readonly property bool enable3DForPicture: StereoImage.StereoFiles.enable3DFor(root.cfg_Enable3D, root.cfg_KeepFlatPicture, String(root.cfg_Image))
+    property int cfg_FileChoiceRevisionDefault: 0
 
     signal configurationChanged()
     /**
@@ -231,6 +243,62 @@ ColumnLayout {
                 text: i18ndc("plasma_wallpaper_org.kde.image", "@action:button Configure day-night cycle times", "Configure…")
                 icon.name: "configure"
                 onClicked: KCM.KCMLauncher.open("kcm_nighttime")
+            }
+        }
+
+        // The stereo layer's two 3D options of a program that shows media, in its own words: "Enable 3D" for what this
+        // desktop shows, and the chosen picture's "3D Input Format" (the person's per-file choice, kept in the layer's
+        // shared store for every program, never in the picture)
+        RowLayout {
+            id: stereoRow
+            visible: root.configDialog.currentWallpaper === "org.sparky.stereoimage"
+            spacing: Kirigami.Units.smallSpacing
+
+            QtControls2.CheckBox {
+                id: enable3DCheckBox
+                action: Stereo.Enable3DAction {
+                    id: enable3DAction
+                    // as the desktop then shows the chosen picture: off for the picture the move kept as it looked
+                    checked: root.enable3DForPicture
+                    // the person's own choice, for every picture: the move's hold for one picture ends with it
+                    onToggled: {
+                        root.cfg_KeepFlatPicture = "";
+                        root.cfg_Enable3D = checked;
+                        checked = Qt.binding(() => root.enable3DForPicture);
+                    }
+                }
+                QtControls2.ToolTip.text: enable3DAction.toolTip
+                QtControls2.ToolTip.visible: hovered
+                QtControls2.ToolTip.delay: Kirigami.Units.toolTipDelay
+
+                KCM.SettingHighlighter {
+                    highlight: !root.enable3DForPicture
+                }
+            }
+            QtControls2.Button {
+                id: fileChoiceButton
+                text: fileChoice.title
+                enabled: fileChoice.available
+                onClicked: fileChoiceMenu.popup(fileChoiceButton, 0, fileChoiceButton.height)
+            }
+            Stereo.FileChoice {
+                id: fileChoice
+                // the chosen picture as a file: a wallpaper package or a link is offered nothing
+                sources: {
+                    const image = String(root.cfg_Image);
+                    return image.startsWith("/") ? ["file://" + image] : (image.startsWith("file:") ? [image] : []);
+                }
+                // as the desktop shows it on a screen that shows two eyes, read again after each choice for the file, so
+                // "Swap left and right eyes" is offered for a picture shown in 3D and not for one shown as the file is
+                shownAsPair: {
+                    root.cfg_FileChoiceRevision;
+                    return sources.length > 0 && StereoImage.StereoFiles.showsAsPair(sources[0], root.enable3DForPicture);
+                }
+                onChanged: root.cfg_FileChoiceRevision += 1
+            }
+            Stereo.FileChoiceMenu {
+                id: fileChoiceMenu
+                choice: fileChoice
             }
         }
 

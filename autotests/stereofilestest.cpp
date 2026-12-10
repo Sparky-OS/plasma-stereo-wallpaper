@@ -5,10 +5,13 @@
 */
 #include "stereofilescore.h"
 
+#include <stereo-policy/stereo-policy.h>
+
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QUrl>
 #include <QtEndian>
 
 class StereoFilesTest : public QObject
@@ -69,6 +72,8 @@ class StereoFilesTest : public QObject
 private Q_SLOTS:
     void initTestCase()
     {
+        // the person's per-file store of this test, never the account's
+        qputenv("XDG_STATE_HOME", QFile::encodeName(m_dir.filePath(QStringLiteral("state"))));
         QVERIFY(m_dir.isValid());
     }
 
@@ -153,6 +158,62 @@ private Q_SLOTS:
         const StereoFilesCore::VarietyMark mark = StereoFilesCore::varietyMark(file);
         QCOMPARE(mark.word, word);
         QCOMPARE(mark.from, from);
+    }
+
+    // Stereo Variety's "mono" says a picture of a flat source is flat; the person's per-file choice is applied over it
+    void varietySaysFlat()
+    {
+        const QString attribute = QStringLiteral("<rdf:Description rdf:about=\"\" xmlns:variety=\"https://launchpad.net/variety/\" variety:stereo=\"%1\"/>");
+        const QString mono = touch(QStringLiteral("flat/mono.jpg"), jpegWithApp1(xmp(attribute.arg(QStringLiteral("mono")))));
+        QVERIFY(StereoFilesCore::varietySaysFlat(mono));
+        const QString sidecar = touch(QStringLiteral("flat/sidecar.jpg"), jpegWithApp1(QByteArray()));
+        touch(QStringLiteral("flat/sidecar.jpg.metadata.json"), QByteArray("{\"stereo\": \"mono\"}"));
+        QVERIFY(StereoFilesCore::varietySaysFlat(sidecar));
+        const QString pair = touch(QStringLiteral("flat/pair.jpg"), jpegWithApp1(xmp(attribute.arg(QStringLiteral("sideBySideLeftFirst")))));
+        QVERIFY(!StereoFilesCore::varietySaysFlat(pair));
+        const QString none = touch(QStringLiteral("flat/none.jpg"), QByteArray("\xff\xd8\xff\xd9", 4));
+        QVERIFY(!StereoFilesCore::varietySaysFlat(none));
+        struct stereo_policy_file_choice choice{};
+        choice.layout = STEREO_POLICY_LAYOUT_SIDE_BY_SIDE;
+        QCOMPARE(stereo_policy_set_file_choice(QFile::encodeName(mono).constData(), &choice), 0);
+        QVERIFY(!StereoFilesCore::varietySaysFlat(mono));
+    }
+
+    // The settings name a picture as a file:// URL or a path, and a script may write either
+    void samePicture()
+    {
+        const QString file = touch(QStringLiteral("same/a wide picture.jpg"), QByteArray("\xff\xd8\xff\xd9", 4));
+        // a URL with its spaces encoded (as a script may write it) and as Qt shows it
+        const QString url = QString::fromUtf8(QUrl::fromLocalFile(file).toEncoded());
+        QVERIFY(url.contains(QLatin1String("%20")));
+        QVERIFY(StereoFilesCore::samePicture(url, file));
+        QVERIFY(StereoFilesCore::samePicture(QUrl::fromLocalFile(file).toString(), url));
+        QVERIFY(StereoFilesCore::samePicture(file, QStringLiteral("file://") + file));
+        // through a link to its folder
+        QVERIFY(QFile::link(m_dir.filePath(QStringLiteral("same")), m_dir.filePath(QStringLiteral("linked"))));
+        QVERIFY(StereoFilesCore::samePicture(m_dir.filePath(QStringLiteral("linked/a wide picture.jpg")), url));
+        const QString other = touch(QStringLiteral("same/another.jpg"), QByteArray("\xff\xd8\xff\xd9", 4));
+        QVERIFY(!StereoFilesCore::samePicture(url, other));
+        QVERIFY(!StereoFilesCore::samePicture(QString(), file));
+        QVERIFY(!StereoFilesCore::samePicture(QString(), QString()));
+        QVERIFY(!StereoFilesCore::samePicture(QStringLiteral("image://package/whatever"), QStringLiteral("image://package/whatever")));
+    }
+
+    // "Enable 3D" for one picture: the move's hold for the picture it kept, the person's own switch for every picture
+    void enable3DFor()
+    {
+        const QString kept = touch(QStringLiteral("hold/ultrawide.jpg"), QByteArray("\xff\xd8\xff\xd9", 4));
+        const QString later = touch(QStringLiteral("hold/pair-set-later.pns"), QByteArray("\x89PNG", 4));
+        const QString keptUrl = QUrl::fromLocalFile(kept).toString();
+        // while the wallpaper is the picture the move kept, it is shown as the file is
+        QVERIFY(!StereoFilesCore::enable3DFor(true, keptUrl, kept));
+        // any other picture (the person's, Variety's, a slideshow's) has 3D again, nobody ticking anything
+        QVERIFY(StereoFilesCore::enable3DFor(true, keptUrl, QUrl::fromLocalFile(later).toString()));
+        // the person's own untick holds for every picture
+        QVERIFY(!StereoFilesCore::enable3DFor(false, QString(), later));
+        QVERIFY(!StereoFilesCore::enable3DFor(false, QString(), kept));
+        // nothing kept: the switch alone
+        QVERIFY(StereoFilesCore::enable3DFor(true, QString(), kept));
     }
 };
 
