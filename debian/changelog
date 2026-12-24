@@ -4,7 +4,7 @@ plasma-stereo-wallpaper (0.1.1-1) UNRELEASED; urgency=medium
     know, or a picture that does not load) no longer switches silently to the
     default wallpaper: the selection is kept, the wallpaper says what failed
     and why in the nine languages, and offers the default wallpaper as a
-    choice (ORDER 346f-5, audit 343 U32).
+    choice.
 
  -- Daniel Ramos (Capitain Jack) <Capitain_Jack@yahoo.com>  Wed, 04 Nov 2026 23:40:00 -0300
 
