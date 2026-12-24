@@ -5,7 +5,7 @@
 */
 // stereo-decision FILE: prints what the stereo layer decides for FILE on a screen that shows two eyes ("pair shape",
 // "flat none", ...: StereoDecision::decide). Exit 0; 2 when the file cannot be read; 1 for a wrong call. Used by
-// sparky-stereo-look's move of a desktop from Plasma's Image, which keeps such a desktop's look (rows 677 and 676).
+// sparky-stereo-look's move of a desktop from Plasma's Image, which keeps such a desktop's look.
 #include "stereodecision.h"
 
 #include <QCoreApplication>

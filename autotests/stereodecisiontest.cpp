@@ -3,7 +3,7 @@
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
-// What the stereo layer decides for the pictures the look's move meets (rows 677 and 676, continuation 5): an unmarked
+// What the stereo layer decides for the pictures the look's move meets: an unmarked
 // picture inside the shape band is a pair by its shape, an unmarked 16:9 one is flat, a marked pair (PNG sTER) is a pair
 // by its mark, the person's per-file "side by side" makes a pair of any picture, a file that is not a picture is said;
 // whether the settings page says the picture is shown as a pair (Variety's packing, the person's "Not 3D"), and

@@ -11,7 +11,7 @@ import org.kde.kirigami as Kirigami
 
 /**
  * The wallpaper says why it cannot show the selected picture, and offers the default wallpaper as a choice.
- * Nothing is replaced until the button is pressed (ORDER 346f-5, audit 343 U32).
+ * Nothing is replaced until the button is pressed.
  */
 Rectangle {
     id: root

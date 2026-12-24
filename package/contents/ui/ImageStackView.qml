@@ -42,7 +42,7 @@ QQC2.StackView {
     property bool doesSkipAnimation: true
 
     /**
-     * Why the selected wallpaper cannot be shown, or "" when it can (ORDER 346f-5, audit 343 U32).
+     * Why the selected wallpaper cannot be shown, or "" when it can.
      *
      * "unknown-provider": the backend does not know the kind of source the configuration names.
      * "load-error": the picture was found but could not be loaded.

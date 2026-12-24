@@ -53,7 +53,7 @@ ColumnLayout {
     property bool cfg_ForceImageAnimation: false
     property bool cfg_ForceImageAnimationDefault: false
     // This desktop's "Enable 3D", and the number that tells the desktop to read the picture again after the person set its
-    // 3D Input Format here (rows 677 and 676)
+    // 3D Input Format here
     property bool cfg_Enable3D: true
     property bool cfg_Enable3DDefault: true
     property int cfg_FileChoiceRevision: 0

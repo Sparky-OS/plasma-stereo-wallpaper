@@ -1,7 +1,7 @@
 import QtQuick
 import QtTest
 
-// ORDER 346f-5, audit 343 U32: ImageStackView keeps the selected wallpaper when it cannot use it, says why through
+// ImageStackView keeps the selected wallpaper when it cannot use it, says why through
 // `problem`, and switches to the default wallpaper only when the person chooses it.
 // This runs the real ImageStackView.qml (copied by run-tests.sh) against test stand-ins for the plasma-workspace module
 // and the media components. It proves the logic of the stack view; it does not render the message (WallpaperProblem.qml)
